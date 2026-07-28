@@ -1,0 +1,322 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>EduShield AI - AWS Security Investigation Agent</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #0f0c29, #302b63, #24243e);
+            min-height: 100vh;
+            color: #e0e0e0;
+            padding: 20px;
+        }
+
+        .container {
+            max-width: 1000px;
+            margin: 0 auto;
+        }
+
+        header {
+            text-align: center;
+            padding: 40px 20px;
+        }
+
+        header h1 {
+            font-size: 2.5rem;
+            color: #00d4ff;
+            margin-bottom: 10px;
+            text-shadow: 0 0 20px rgba(0, 212, 255, 0.3);
+        }
+
+        header p {
+            font-size: 1.1rem;
+            color: #a0a0a0;
+            max-width: 700px;
+            margin: 0 auto;
+        }
+
+        .actions {
+            display: flex;
+            gap: 20px;
+            justify-content: center;
+            flex-wrap: wrap;
+            margin: 40px 0;
+        }
+
+        .btn {
+            padding: 16px 32px;
+            font-size: 1.1rem;
+            font-weight: 600;
+            border: none;
+            border-radius: 12px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .btn-security {
+            background: linear-gradient(135deg, #667eea, #764ba2);
+            color: white;
+            box-shadow: 0 4px 15px rgba(102, 126, 234, 0.4);
+        }
+
+        .btn-security:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 25px rgba(102, 126, 234, 0.6);
+        }
+
+        .btn-waf {
+            background: linear-gradient(135deg, #f093fb, #f5576c);
+            color: white;
+            box-shadow: 0 4px 15px rgba(245, 87, 108, 0.4);
+        }
+
+        .btn-waf:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 25px rgba(245, 87, 108, 0.6);
+        }
+
+        .btn:disabled {
+            opacity: 0.6;
+            cursor: not-allowed;
+            transform: none;
+        }
+
+        .status {
+            text-align: center;
+            margin: 20px 0;
+            font-size: 0.95rem;
+            color: #a0a0a0;
+            min-height: 24px;
+        }
+
+        .status.loading {
+            color: #ffd700;
+        }
+
+        .status.error {
+            color: #ff6b6b;
+        }
+
+        .status.success {
+            color: #51cf66;
+        }
+
+        .results {
+            background: rgba(255, 255, 255, 0.05);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            border-radius: 16px;
+            padding: 30px;
+            margin-top: 30px;
+            display: none;
+            backdrop-filter: blur(10px);
+        }
+
+        .results.visible {
+            display: block;
+            animation: fadeIn 0.5s ease;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .results h2 {
+            color: #00d4ff;
+            margin-bottom: 20px;
+            font-size: 1.4rem;
+        }
+
+        .report-content {
+            white-space: pre-wrap;
+            line-height: 1.7;
+            font-size: 0.95rem;
+            color: #d0d0d0;
+            max-height: 600px;
+            overflow-y: auto;
+            padding-right: 10px;
+        }
+
+        .report-content::-webkit-scrollbar {
+            width: 6px;
+        }
+
+        .report-content::-webkit-scrollbar-track {
+            background: rgba(255, 255, 255, 0.05);
+            border-radius: 3px;
+        }
+
+        .report-content::-webkit-scrollbar-thumb {
+            background: rgba(0, 212, 255, 0.3);
+            border-radius: 3px;
+        }
+
+        .spinner {
+            display: inline-block;
+            width: 16px;
+            height: 16px;
+            border: 2px solid rgba(255, 255, 255, 0.3);
+            border-top-color: #ffd700;
+            border-radius: 50%;
+            animation: spin 0.8s linear infinite;
+            margin-right: 8px;
+            vertical-align: middle;
+        }
+
+        @keyframes spin {
+            to { transform: rotate(360deg); }
+        }
+
+        footer {
+            text-align: center;
+            margin-top: 60px;
+            padding: 20px;
+            color: #666;
+            font-size: 0.85rem;
+        }
+
+        footer a {
+            color: #00d4ff;
+            text-decoration: none;
+        }
+
+        .badge {
+            display: inline-block;
+            background: rgba(0, 212, 255, 0.1);
+            border: 1px solid rgba(0, 212, 255, 0.3);
+            border-radius: 20px;
+            padding: 4px 12px;
+            font-size: 0.8rem;
+            color: #00d4ff;
+            margin-top: 15px;
+        }
+
+        @media (max-width: 600px) {
+            header h1 {
+                font-size: 1.8rem;
+            }
+
+            .actions {
+                flex-direction: column;
+                align-items: center;
+            }
+
+            .btn {
+                width: 100%;
+                max-width: 300px;
+                justify-content: center;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1>🛡️ EduShield AI</h1>
+            <p>Agente especializado de investigación de seguridad AWS. Analiza hallazgos, eventos y actividad sospechosa mediante IA generativa.</p>
+            <span class="badge">Powered by Amazon Bedrock</span>
+        </header>
+
+        <div class="actions">
+            <button class="btn btn-security" id="btnSecurity" onclick="runAnalysis('security')">
+                🚀 Análisis Seguridad AWS
+            </button>
+            <button class="btn btn-waf" id="btnWaf" onclick="runAnalysis('waf')">
+                🌐 Análisis Web WAF
+            </button>
+        </div>
+
+        <div class="status" id="status"></div>
+
+        <div class="results" id="results">
+            <h2 id="resultsTitle">Resultado del Análisis</h2>
+            <div class="report-content" id="reportContent"></div>
+        </div>
+    </div>
+
+    <footer>
+        <p>EduShield AI &mdash; AWS Security Investigation Agent</p>
+        <p>Desarrollado por <a href="#">Frank Jelve</a> | Hackathon 2025</p>
+    </footer>
+
+    <script>
+        // ============================================================
+        // CONFIGURACION: Reemplazar con las Function URLs de tus Lambdas
+        // ============================================================
+        const LAMBDA_SECURITY_URL = 'https://YOUR-LAMBDA-SECURITY-FUNCTION-URL.lambda-url.us-east-1.on.aws/';
+        const LAMBDA_WAF_URL = 'https://YOUR-LAMBDA-WAF-FUNCTION-URL.lambda-url.us-east-1.on.aws/';
+
+        function setStatus(message, type) {
+            const el = document.getElementById('status');
+            el.className = 'status ' + (type || '');
+            if (type === 'loading') {
+                el.innerHTML = '<span class="spinner"></span>' + message;
+            } else {
+                el.textContent = message;
+            }
+        }
+
+        function showResults(title, content) {
+            const resultsDiv = document.getElementById('results');
+            document.getElementById('resultsTitle').textContent = title;
+            document.getElementById('reportContent').textContent = content;
+            resultsDiv.classList.add('visible');
+        }
+
+        function setButtonsDisabled(disabled) {
+            document.getElementById('btnSecurity').disabled = disabled;
+            document.getElementById('btnWaf').disabled = disabled;
+        }
+
+        async function runAnalysis(type) {
+            const url = type === 'security' ? LAMBDA_SECURITY_URL : LAMBDA_WAF_URL;
+            const title = type === 'security'
+                ? '🚀 Informe de Seguridad AWS'
+                : '🌐 Informe de Análisis WAF';
+
+            setButtonsDisabled(true);
+            setStatus('Ejecutando análisis... Esto puede tomar unos segundos.', 'loading');
+            document.getElementById('results').classList.remove('visible');
+
+            try {
+                const response = await fetch(url, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ action: type })
+                });
+
+                if (!response.ok) {
+                    throw new Error(`Error HTTP: ${response.status}`);
+                }
+
+                const data = await response.json();
+
+                if (data.report) {
+                    setStatus('Análisis completado correctamente.', 'success');
+                    showResults(title, data.report);
+                } else if (data.error) {
+                    setStatus('Error: ' + data.error, 'error');
+                } else {
+                    setStatus('Análisis completado.', 'success');
+                    showResults(title, JSON.stringify(data, null, 2));
+                }
+            } catch (err) {
+                setStatus('Error de conexión: ' + err.message, 'error');
+            } finally {
+                setButtonsDisabled(false);
+            }
+        }
+    </script>
+</body>
+</html>
