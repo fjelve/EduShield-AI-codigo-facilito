@@ -438,25 +438,6 @@ Para controlar el gasto se recomienda:
 
 ---
 
-## 🎥 Guion sugerido para vídeo de presentación
-
-### 1. Introducción
-
-EduShield AI es un agente especializado de investigación de seguridad AWS que automatiza el análisis de hallazgos, eventos y actividad web bloqueada.
-
-### 2. Problema
-
-Los analistas deben revisar manualmente múltiples servicios AWS para entender un incidente. Esto toma tiempo y dificulta la respuesta rápida.
-
-### 3. Solución
-
-EduShield AI consulta Security Hub, GuardDuty, CloudTrail, WAF y CloudWatch Logs, y utiliza Amazon Bedrock para generar informes SOC accionables.
-
-### 4. Demo funcional
-
-Mostrar la web pública en S3.
-
-Ejecutar:
 ```
 🚀 Análisis Seguridad AWS
 ```
