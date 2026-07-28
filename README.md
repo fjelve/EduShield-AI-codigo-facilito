@@ -8,8 +8,7 @@ EduShield AI es un agente especializado de ciberseguridad diseñado para analiza
 ## 🚀 Demo en línea
 
 🔗 **Demo online:**
-[EduShield AI Demo](http://edushield-ai-demo.s3-website-us-east-1.amazonaws.com)
-
+[EduShield AI Demo]Enviada en documentación solicitada.
 ---
 
 ## 🎯 Reto seleccionado
