@@ -1,0 +1,299 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <title>EduShield AI - Diagrama de Arquitectura</title>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body {
+            font-family: 'Segoe UI', sans-serif;
+            background: linear-gradient(135deg, #0f0c29, #302b63, #24243e);
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 40px 20px;
+        }
+        .diagram {
+            max-width: 1000px;
+            width: 100%;
+        }
+        .title {
+            text-align: center;
+            margin-bottom: 40px;
+        }
+        .title h1 {
+            color: #00d4ff;
+            font-size: 2rem;
+            margin-bottom: 5px;
+        }
+        .title p {
+            color: #888;
+            font-size: 0.9rem;
+        }
+
+        .layer {
+            display: flex;
+            justify-content: center;
+            gap: 30px;
+            margin-bottom: 20px;
+            flex-wrap: wrap;
+            position: relative;
+        }
+
+        .connector {
+            text-align: center;
+            margin: 10px 0;
+            color: #555;
+            font-size: 1.5rem;
+        }
+        .connector.blue { color: #00d4ff; }
+        .connector.purple { color: #667eea; }
+        .connector.pink { color: #f5576c; }
+        .connector.green { color: #51cf66; }
+        .connector.split {
+            display: flex;
+            justify-content: center;
+            gap: 200px;
+        }
+
+        .box {
+            background: rgba(30, 58, 95, 0.8);
+            border-radius: 12px;
+            padding: 18px 24px;
+            text-align: center;
+            border: 2px solid #ff9900;
+            min-width: 180px;
+            transition: transform 0.2s;
+        }
+        .box:hover { transform: translateY(-3px); }
+        .box h3 {
+            color: #ff9900;
+            font-size: 0.9rem;
+            margin-bottom: 4px;
+        }
+        .box p {
+            color: #bbb;
+            font-size: 0.78rem;
+        }
+
+        .box.user { border-color: #00d4ff; }
+        .box.user h3 { color: #00d4ff; }
+
+        .box.lambda-sec { border-color: #667eea; }
+        .box.lambda-sec h3 { color: #667eea; }
+
+        .box.lambda-waf { border-color: #f5576c; }
+        .box.lambda-waf h3 { color: #f5576c; }
+
+        .box.bedrock { border-color: #51cf66; min-width: 320px; }
+        .box.bedrock h3 { color: #51cf66; font-size: 1rem; }
+
+        .box.output { border-color: #00d4ff; }
+        .box.output h3 { color: #00d4ff; }
+
+        .services-group {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 10px;
+        }
+        .services-group .label {
+            color: #888;
+            font-size: 0.75rem;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            margin-bottom: 5px;
+        }
+        .services-row {
+            display: flex;
+            gap: 12px;
+            flex-wrap: wrap;
+            justify-content: center;
+        }
+        .service-tag {
+            background: rgba(45, 45, 68, 0.9);
+            border: 1px solid #ff9900;
+            border-radius: 8px;
+            padding: 10px 16px;
+            text-align: center;
+        }
+        .service-tag h4 {
+            color: #ff9900;
+            font-size: 0.8rem;
+            margin-bottom: 2px;
+        }
+        .service-tag p {
+            color: #888;
+            font-size: 0.7rem;
+        }
+
+        .two-columns {
+            display: flex;
+            justify-content: space-between;
+            gap: 40px;
+            align-items: flex-start;
+        }
+
+        .legend {
+            margin-top: 40px;
+            display: flex;
+            justify-content: center;
+            gap: 30px;
+            flex-wrap: wrap;
+        }
+        .legend-item {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+        .legend-dot {
+            width: 12px;
+            height: 12px;
+            border-radius: 50%;
+        }
+        .legend-text {
+            color: #aaa;
+            font-size: 0.8rem;
+        }
+    </style>
+</head>
+<body>
+    <div class="diagram">
+        <div class="title">
+            <h1>🛡️ EduShield AI — Arquitectura</h1>
+            <p>AWS Security Investigation Agent | Arquitectura 100% Serverless</p>
+        </div>
+
+        <!-- Usuario -->
+        <div class="layer">
+            <div class="box user">
+                <h3>👤 Usuario</h3>
+                <p>Navegador Web</p>
+            </div>
+        </div>
+
+        <div class="connector blue">▼</div>
+
+        <!-- Frontend S3 -->
+        <div class="layer">
+            <div class="box">
+                <h3>Amazon S3</h3>
+                <p>Frontend Estático</p>
+                <p style="color:#666; font-size:0.7rem; margin-top:4px;">Static Website Hosting</p>
+            </div>
+        </div>
+
+        <div class="connector split">
+            <span style="color:#667eea;">▼</span>
+            <span style="color:#f5576c;">▼</span>
+        </div>
+
+        <!-- Lambdas -->
+        <div class="layer">
+            <div class="box lambda-sec">
+                <h3>AWS Lambda</h3>
+                <p>Análisis General de Seguridad</p>
+                <p style="color:#666; font-size:0.7rem; margin-top:4px;">Function URL (HTTPS)</p>
+            </div>
+            <div class="box lambda-waf">
+                <h3>AWS Lambda</h3>
+                <p>Análisis Web WAF</p>
+                <p style="color:#666; font-size:0.7rem; margin-top:4px;">Function URL (HTTPS)</p>
+            </div>
+        </div>
+
+        <div class="connector" style="color:#ff9900;">▼ consulta servicios ▼</div>
+
+        <!-- Servicios -->
+        <div class="two-columns">
+            <div class="services-group">
+                <span class="label" style="color:#667eea;">Lambda Seguridad consulta:</span>
+                <div class="services-row">
+                    <div class="service-tag">
+                        <h4>Security Hub</h4>
+                        <p>Hallazgos activos</p>
+                    </div>
+                    <div class="service-tag">
+                        <h4>GuardDuty</h4>
+                        <p>Detección amenazas</p>
+                    </div>
+                </div>
+                <div class="services-row">
+                    <div class="service-tag">
+                        <h4>CloudTrail</h4>
+                        <p>Eventos auditoría</p>
+                    </div>
+                    <div class="service-tag">
+                        <h4>AWS WAF</h4>
+                        <p>WebACLs y reglas</p>
+                    </div>
+                </div>
+            </div>
+
+            <div class="services-group">
+                <span class="label" style="color:#f5576c;">Lambda WAF consulta:</span>
+                <div class="services-row">
+                    <div class="service-tag">
+                        <h4>AWS WAF</h4>
+                        <p>Logs de tráfico</p>
+                    </div>
+                    <div class="service-tag">
+                        <h4>CloudWatch Logs</h4>
+                        <p>Insights (queries)</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="connector green">▼ envía contexto ▼</div>
+
+        <!-- Bedrock -->
+        <div class="layer">
+            <div class="box bedrock">
+                <h3>Amazon Bedrock</h3>
+                <p>Modelo: Amazon Nova Lite v1</p>
+                <p style="color:#888; font-size:0.72rem; margin-top:4px;">IA Generativa — Interpreta y genera informes SOC</p>
+            </div>
+        </div>
+
+        <div class="connector blue">▼</div>
+
+        <!-- Output -->
+        <div class="layer">
+            <div class="box output">
+                <h3>📋 Informe SOC</h3>
+                <p>Generado por IA — Accionable — En español</p>
+            </div>
+        </div>
+
+        <!-- Cross-cutting: IAM -->
+        <div class="layer" style="margin-top: 30px;">
+            <div class="service-tag" style="border-color: #666; border-style: dashed;">
+                <h4 style="color:#ccc;">🔐 AWS IAM</h4>
+                <p>Control de acceso en todos los servicios</p>
+            </div>
+        </div>
+
+        <!-- Legend -->
+        <div class="legend">
+            <div class="legend-item">
+                <div class="legend-dot" style="background:#667eea;"></div>
+                <span class="legend-text">Flujo Análisis General</span>
+            </div>
+            <div class="legend-item">
+                <div class="legend-dot" style="background:#f5576c;"></div>
+                <span class="legend-text">Flujo Análisis WAF</span>
+            </div>
+            <div class="legend-item">
+                <div class="legend-dot" style="background:#51cf66;"></div>
+                <span class="legend-text">Generación IA (Bedrock)</span>
+            </div>
+            <div class="legend-item">
+                <div class="legend-dot" style="background:#ff9900;"></div>
+                <span class="legend-text">Servicios AWS</span>
+            </div>
+        </div>
+    </div>
+</body>
+</html>
