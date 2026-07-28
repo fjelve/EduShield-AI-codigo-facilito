@@ -32,8 +32,6 @@
 
 ### Paso 1: Abrir la demo
 
-- Navegar a: `http://edushield-ai-demo.s3-website-us-east-1.amazonaws.com`
-- Mostrar la interfaz con los dos botones de análisis.
 
 ### Paso 2: Ejecutar Análisis de Seguridad AWS
 
